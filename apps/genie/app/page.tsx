@@ -200,6 +200,12 @@ export default function GeniePage() {
           >
             {token ? "✓ Session Active" : "Start Session"}
           </button>
+          <a
+            href="/menu"
+            className="bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-3 py-1.5 rounded-lg transition-all"
+          >
+            🍽️ 3D Menu
+          </a>
         </div>
       </header>
 
