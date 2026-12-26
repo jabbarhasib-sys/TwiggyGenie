@@ -1,0 +1,6 @@
+{
+  "name": "@twiggy/shared",
+  "version": "1.0.0",
+  "main": "src/schema.ts",
+  "types": "src/schema.ts"
+}
