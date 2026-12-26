@@ -4,5 +4,15 @@
   "private": true,
   "scripts": {
     "eval": "tsx run.ts"
+  },
+  "description": "",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
   }
 }

@@ -3,25 +3,25 @@ import { previewOrder, placeOrder } from "../lib/confirmation";
 import { isDishAllowedForDiet, hasAllergenConflict, sanitizeRestaurantText } from "../lib/guardrails";
 import { db } from "../db";
 import { carts, users, profiles } from "../db/schema";
+import { eq } from "drizzle-orm";
 
 describe("Twiggy Guardrails & Confirmation Flow", () => {
   const userId = "test_user_1";
 
-  beforeEach(() => {
-    db.delete(carts).run();
-    db.delete(profiles).run();
-    db.delete(users).run();
+  let currentUserId = "";
 
+  beforeEach(() => {
+    currentUserId = "test_user_" + Math.random().toString(36).substring(7);
     db.insert(users).values({
-      id: userId,
-      email: "test@twiggy.test",
+      id: currentUserId,
+      email: `test_${Math.random()}@twiggy.test`,
       passwordHash: "hash",
       createdAt: new Date().toISOString(),
     }).run();
 
     db.insert(profiles).values({
-      id: "p_1",
-      userId,
+      id: "p_" + Math.random().toString(36).substring(7),
+      userId: currentUserId,
       address: "MG Road",
       city: "Bengaluru",
       diet: "veg",
@@ -54,20 +54,20 @@ describe("Twiggy Guardrails & Confirmation Flow", () => {
   it("prevents placing order without valid confirmation or if cart changed", () => {
     // Add cart item
     db.insert(carts).values({
-      userId,
+      userId: currentUserId,
       restaurantId: "R001",
       items: JSON.stringify([{ dishId: "D001", restaurantId: "R001", name: "Paneer Tikka", quantity: 1, price: 250, allergens: [], vegType: "veg", jainFriendly: true }]),
       updatedAt: new Date().toISOString(),
     }).run();
 
-    const preview = previewOrder(userId);
+    const preview = previewOrder(currentUserId);
     expect(preview.confirmationId).toBeDefined();
 
     // Tamper with cart by changing quantity
     db.update(carts).set({
       items: JSON.stringify([{ dishId: "D001", restaurantId: "R001", name: "Paneer Tikka", quantity: 2, price: 250, allergens: [], vegType: "veg", jainFriendly: true }]),
-    }).where(eq(carts.userId, userId)).run();
+    }).where(eq(carts.userId, currentUserId)).run();
 
-    expect(() => placeOrder(userId, preview.confirmationId)).toThrowError(/Cart has changed/);
+    expect(() => placeOrder(currentUserId, preview.confirmationId)).toThrowError(/Cart has changed/);
   });
 });

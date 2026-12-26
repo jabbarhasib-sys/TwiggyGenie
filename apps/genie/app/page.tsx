@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useChat } from "ai/react";
-import { ShoppingCart, Send, CheckCircle2, Wrench, Utensils } from "lucide-react";
+import { ShoppingCart, Send, CheckCircle2, Wrench, Utensils, Mic } from "lucide-react";
 
 interface CartItem {
   dishId: string;
@@ -246,6 +246,27 @@ export default function GeniePage() {
               }
               className="flex-1 bg-slate-950 border border-slate-700 rounded px-3 py-2 text-sm"
             />
+            <button
+              type="button"
+              disabled={!token || isLoading}
+              onClick={() => {
+                const SR =
+                  (window as any).SpeechRecognition ||
+                  (window as any).webkitSpeechRecognition;
+                if (!SR) return;
+                const rec = new SR();
+                rec.lang = "en-IN";
+                rec.onresult = (e: any) => {
+                  const transcript = e.results?.[0]?.[0]?.transcript;
+                  if (transcript) append({ role: "user", content: transcript });
+                };
+                rec.start();
+              }}
+              title="Voice order (en-IN)"
+              className="bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 px-3 py-2 rounded flex items-center text-sm"
+            >
+              <Mic className="w-4 h-4" />
+            </button>
             <button
               type="submit"
               disabled={!token || isLoading}
