@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const dbPath =
-  process.env.DATABASE_URL ||
+  process.env.DATABASE_PATH ||
   path.resolve(__dirname, "../../../../twiggy.db");
 
 const rawDb = new DatabaseSync(dbPath);
