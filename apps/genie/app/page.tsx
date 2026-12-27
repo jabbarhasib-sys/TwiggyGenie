@@ -31,6 +31,21 @@ const ORDER_STEPS = [
   "DELIVERED",
 ];
 
+function formatGenieStep(toolName: string, args: Record<string, any>): string {
+  const parts: string[] = [];
+  if (args.query) parts.push(`Food: ${args.query}`);
+  if (args.cuisine) parts.push(`Cuisine: ${args.cuisine}`);
+  if (args.max_price) parts.push(`Max budget: ₹${args.max_price}`);
+  if (args.max_eta_minutes) parts.push(`Max time: ${args.max_eta_minutes} min`);
+  if (args.restaurant_id) parts.push(`Restaurant: ${args.restaurant_id}`);
+  if (args.dish_id) parts.push(`Dish: ${args.dish_id} (×${args.quantity ?? 1})`);
+  if (parts.length > 0) return parts.join(" • ");
+  if (toolName === "preview_order") return "Preparing your order summary";
+  if (toolName === "place_order") return "Placing your order";
+  if (toolName === "view_cart") return "Checking your cart";
+  return "Checking options";
+}
+
 const QUICK_CARDS = [
   {
     title: "Spicy & Fast",
@@ -263,24 +278,33 @@ export default function GeniePage() {
                 )}
 
                 {m.toolInvocations && m.toolInvocations.length > 0 && (
-                  <details className="text-[11px] text-slate-400 max-w-[85%]">
-                    <summary className="cursor-pointer hover:text-slate-300 flex items-center gap-1.5 select-none">
-                      <Wrench className="w-3 h-3 text-orange-400" />
-                      <span>
-                        Used {m.toolInvocations.map((i) => i.toolName).join(", ")}
+                  <div className="text-xs bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 max-w-[85%] space-y-2">
+                    <div className="flex items-center gap-1.5 text-orange-300 font-medium">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Genie:</span>
+                      <span className="text-slate-200">
+                        {m.toolInvocations
+                          .map((inv) => formatGenieStep(inv.toolName, inv.args ?? {}))
+                          .join(" → ")}
                       </span>
-                    </summary>
-                    <div className="mt-1.5 space-y-1">
-                      {m.toolInvocations.map((inv) => (
-                        <div
-                          key={inv.toolCallId}
-                          className="bg-slate-950/90 border border-slate-800/90 rounded-lg px-2.5 py-1.5 font-mono text-slate-400 truncate"
-                        >
-                          {inv.toolName}({JSON.stringify(inv.args)})
-                        </div>
-                      ))}
                     </div>
-                  </details>
+                    {!isLoading && (
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          onClick={() => append({ role: "user", content: "Continue" })}
+                          className="bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/40 px-2.5 py-1 rounded-lg font-medium"
+                        >
+                          Confirm &amp; Next
+                        </button>
+                        <button
+                          onClick={() => append({ role: "user", content: "Go back and change my options" })}
+                          className="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-lg"
+                        >
+                          Go Back
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             ))}
