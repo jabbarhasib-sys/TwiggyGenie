@@ -288,6 +288,61 @@ export default function GeniePage() {
                           .join(" → ")}
                       </span>
                     </div>
+                    {m.toolInvocations.map((inv) => {
+                      const res = inv.state === "result" ? (inv.result as any) : null;
+                      const restList = Array.isArray(res?.restaurants) ? res.restaurants.slice(0, 6) : [];
+                      const dishList = Array.isArray(res?.dishes) ? res.dishes.slice(0, 6) : [];
+                      return (
+                        <div key={inv.toolCallId} className="space-y-2">
+                          {restList.length > 0 && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                              {restList.map((r: any) => {
+                                const rName = typeof r.name === "object" ? r.name.content : r.name;
+                                return (
+                                  <button
+                                    key={r.id}
+                                    disabled={isLoading}
+                                    onClick={() =>
+                                      append({ role: "user", content: `Show menu for ${rName} (${r.id})` })
+                                    }
+                                    className="text-left bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/50 rounded-lg px-2.5 py-2 transition-all"
+                                  >
+                                    <div className="font-semibold text-slate-100 truncate">{rName}</div>
+                                    <div className="text-[11px] text-slate-400">
+                                      {r.cuisine} • {r.etaMinutes} min • ★ {r.rating}
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                          {dishList.length > 0 && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                              {dishList.map((d: any) => (
+                                <button
+                                  key={d.id}
+                                  disabled={isLoading}
+                                  onClick={() =>
+                                    append({ role: "user", content: `Add ${d.name} (${d.id}) to my cart` })
+                                  }
+                                  className="text-left bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/50 rounded-lg px-2.5 py-2 transition-all flex justify-between items-center gap-2"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="font-semibold text-slate-100 truncate">{d.name}</div>
+                                    <div className="text-[11px] text-slate-400">
+                                      ₹{d.price} • ★ {d.rating}
+                                    </div>
+                                  </div>
+                                  <span className="text-[11px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-medium shrink-0">
+                                    + Add
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                     {!isLoading && (
                       <div className="flex flex-wrap gap-2">
                         <button
