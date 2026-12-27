@@ -6,6 +6,7 @@
     "packages/*"
   ],
   "scripts": {
+    "start": "npm run seed && npm run start --workspace apps/api",
     "render:start": " concurrently \"npm run start --workspace apps/api\" \"npm run start -p 3000 --workspace apps/genie\" ",
     "dev": "npm run dev --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
