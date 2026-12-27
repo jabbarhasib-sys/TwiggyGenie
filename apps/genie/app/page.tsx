@@ -248,35 +248,38 @@ export default function GeniePage() {
                   m.role === "user" ? "items-end" : "items-start"
                 }`}
               >
-                <div
-                  className={`rounded-2xl px-4 py-2.5 max-w-[85%] text-sm whitespace-pre-wrap shadow-md ${
-                    m.role === "user"
-                      ? "bg-gradient-to-br from-orange-500 to-amber-600 text-white"
-                      : "bg-slate-800/90 border border-slate-700/60 text-slate-100"
-                  }`}
-                >
-                  {m.content}
-                </div>
-
-                {m.toolInvocations?.map((inv) => (
+                {m.content && (
                   <div
-                    key={inv.toolCallId}
-                    className="text-xs bg-slate-950/90 border border-slate-800/90 rounded-xl px-3 py-2 max-w-[85%] text-slate-300 shadow-inner"
+                    className={`rounded-2xl px-4 py-2.5 max-w-[85%] text-sm whitespace-pre-wrap shadow-md ${
+                      m.role === "user"
+                        ? "bg-gradient-to-br from-orange-500 to-amber-600 text-white"
+                        : "bg-slate-800/90 border border-slate-700/60 text-slate-100"
+                    }`}
                   >
-                    <div className="flex items-center gap-1.5 font-mono text-orange-300">
-                      <Wrench className="w-3 h-3" />
-                      <span className="font-semibold">{inv.toolName}</span>
-                      <span className="text-slate-500 truncate">
-                        ({JSON.stringify(inv.args)})
-                      </span>
-                    </div>
-                    {inv.state === "result" && (
-                      <div className="mt-1 text-slate-400 truncate">
-                        → {JSON.stringify(inv.result).slice(0, 140)}
-                      </div>
-                    )}
+                    {m.content}
                   </div>
-                ))}
+                )}
+
+                {m.toolInvocations && m.toolInvocations.length > 0 && (
+                  <details className="text-[11px] text-slate-400 max-w-[85%]">
+                    <summary className="cursor-pointer hover:text-slate-300 flex items-center gap-1.5 select-none">
+                      <Wrench className="w-3 h-3 text-orange-400" />
+                      <span>
+                        Used {m.toolInvocations.map((i) => i.toolName).join(", ")}
+                      </span>
+                    </summary>
+                    <div className="mt-1.5 space-y-1">
+                      {m.toolInvocations.map((inv) => (
+                        <div
+                          key={inv.toolCallId}
+                          className="bg-slate-950/90 border border-slate-800/90 rounded-lg px-2.5 py-1.5 font-mono text-slate-400 truncate"
+                        >
+                          {inv.toolName}({JSON.stringify(inv.args)})
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
               </div>
             ))}
 
