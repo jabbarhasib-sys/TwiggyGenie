@@ -82,7 +82,7 @@ export default function GeniePage() {
   const [showReceipt, setShowReceipt] = useState(false);
   const [lastPaidTotal, setLastPaidTotal] = useState(0);
 
-  const { messages, input, handleInputChange, handleSubmit, append, isLoading } =
+  const { messages, setMessages, input, handleInputChange, handleSubmit, append, isLoading } =
     useChat({
       api: "/api/chat",
       body: { token },
@@ -585,7 +585,10 @@ export default function GeniePage() {
             paymentMethod={paymentMethod}
             dateTime={new Date().toLocaleString("en-IN")}
             totalAmount={`₹${lastPaidTotal}`}
-            onGoToAccount={() => setShowReceipt(false)}
+            onGoToAccount={() => {
+              setShowReceipt(false);
+              setMessages([]);
+            }}
           />
         </div>
       )}
