@@ -383,12 +383,6 @@ export default function GeniePage() {
                 >
                   Make it two
                 </button>
-                <button
-                  onClick={() => setShowPayment(true)}
-                  className="text-xs bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg font-medium"
-                >
-                  Proceed to Payment (₹{cartTotal})
-                </button>
               </div>
             )}
 
@@ -478,23 +472,35 @@ export default function GeniePage() {
               <p className="text-sm">Your cart is empty.</p>
             </div>
           ) : (
-            <div className="space-y-2.5 flex-1">
-              {cartItems.map((item) => (
-                <div
-                  key={item.dishId}
-                  className="card-3d flex justify-between items-center text-sm bg-slate-900/70 border border-slate-800/80 rounded-xl px-3 py-2.5"
-                >
-                  <span className="font-medium text-slate-200">
-                    {item.quantity}× {item.name}
-                  </span>
-                  <span className="font-mono text-orange-300 font-semibold">
-                    ₹{item.price * item.quantity}
-                  </span>
+            <div className="space-y-3 flex-1 flex flex-col">
+              <div className="space-y-2.5 flex-1 overflow-y-auto max-h-[45vh]">
+                {cartItems.map((item) => (
+                  <div
+                    key={item.dishId}
+                    className="card-3d flex justify-between items-center text-sm bg-slate-900/70 border border-slate-800/80 rounded-xl px-3 py-2.5"
+                  >
+                    <span className="font-medium text-slate-200">
+                      {item.quantity}× {item.name}
+                    </span>
+                    <span className="font-mono text-orange-300 font-semibold">
+                      ₹{item.price * item.quantity}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="pt-3 border-t border-slate-800/80 space-y-3">
+                <div className="flex justify-between font-bold text-base">
+                  <span>Total</span>
+                  <span className="font-mono text-emerald-400">₹{cartTotal}</span>
                 </div>
-              ))}
-              <div className="flex justify-between font-bold text-base pt-3 border-t border-slate-800/80">
-                <span>Total</span>
-                <span className="font-mono text-emerald-400">₹{cartTotal}</span>
+                <button
+                  type="button"
+                  onClick={() => setShowPayment(true)}
+                  className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold py-2.5 px-4 rounded-xl shadow-lg shadow-emerald-500/20 transition-all active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <ShoppingCart className="w-4 h-4" />
+                  Proceed to Payment (₹{cartTotal})
+                </button>
               </div>
             </div>
           )}
