@@ -17,13 +17,13 @@
     "drizzle-orm": "^0.36.0",
     "express": "^4.21.0",
     "express-session": "^1.19.0",
+    "tsx": "^4.19.0",
     "zod": "^3.23.0",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.8",
     "vitest": "^2.1.9"
   },
   "devDependencies": {
-    "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.9"
   }
