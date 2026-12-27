@@ -192,8 +192,9 @@ export default function GeniePage() {
           <input
             value={allergens}
             onChange={(e) => setAllergens(e.target.value)}
-            placeholder="Allergens (e.g. peanut)"
-            className="bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 w-40 text-slate-200 focus:outline-none focus:border-orange-500"
+            placeholder="Allergens to avoid (e.g. peanut)"
+            title="Allergens to exclude from results"
+            className="bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 w-48 text-slate-200 focus:outline-none focus:border-orange-500"
           />
           <button
             onClick={initTestToken}
@@ -283,6 +284,23 @@ export default function GeniePage() {
                 )}
               </div>
             ))}
+
+            {cartItems.length > 0 && !pendingConfirmation && !isLoading && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  onClick={() => append({ role: "user", content: "Preview my order" })}
+                  className="text-xs bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/40 px-3 py-1.5 rounded-lg font-medium"
+                >
+                  Preview &amp; Order
+                </button>
+                <button
+                  onClick={() => append({ role: "user", content: "Make it two" })}
+                  className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg"
+                >
+                  Make it two
+                </button>
+              </div>
+            )}
 
             {pendingConfirmation && (
               <div className="card-3d bg-emerald-950/70 border border-emerald-500/50 rounded-xl p-4 flex items-center justify-between gap-3 shadow-lg shadow-emerald-900/20">
