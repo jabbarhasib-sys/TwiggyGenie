@@ -4,6 +4,57 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { z } from "zod";
 
 const MCP_URL = process.env.MCP_URL ?? "http://127.0.0.1:4000/mcp";
+const API_URL = process.env.API_URL ?? "http://127.0.0.1:4000";
+
+async function callRestFallback(
+  token: string,
+  name: string,
+  args: Record<string, unknown>
+) {
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+  if (name === "search_restaurants") {
+    const qs = new URLSearchParams();
+    if (args.cuisine) qs.set("cuisine", String(args.cuisine));
+    if (args.veg_only) qs.set("vegOnly", "true");
+    if (args.max_price) qs.set("maxPrice", String(args.max_price));
+    if (args.min_rating) qs.set("minRating", String(args.min_rating));
+    if (args.max_eta_minutes) qs.set("maxEta", String(args.max_eta_minutes));
+    if (args.query) qs.set("q", String(args.query));
+    const r = await fetch(`${API_URL}/api/restaurants?${qs}`, { headers });
+    return r.json();
+  }
+  if (name === "get_menu") {
+    const r = await fetch(`${API_URL}/api/restaurants/${args.restaurant_id}/menu`, { headers });
+    return r.json();
+  }
+  if (name === "add_to_cart") {
+    const r = await fetch(`${API_URL}/api/cart/items`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ dishId: args.dish_id, quantity: args.quantity ?? 1 }),
+    });
+    return r.json();
+  }
+  if (name === "view_cart") {
+    const r = await fetch(`${API_URL}/api/cart`, { headers });
+    return r.json();
+  }
+  if (name === "track_order") {
+    const r = await fetch(`${API_URL}/api/orders/${args.order_id}`, { headers });
+    return r.json();
+  }
+  if (name === "cancel_order") {
+    const r = await fetch(`${API_URL}/api/orders/${args.order_id}/cancel`, {
+      method: "POST",
+      headers,
+    });
+    return r.json();
+  }
+  return { error: `Tool ${name} requires /mcp endpoint` };
+}
 
 async function callMcpTool(
   token: string,
@@ -37,15 +88,15 @@ async function callMcpTool(
     }
     const contentText = payload.result?.content?.[0]?.text;
     if (!contentText) {
-      return { error: `Unexpected MCP response: ${JSON.stringify(payload)}` };
+      return await callRestFallback(token, name, args);
     }
     try {
       return JSON.parse(contentText);
     } catch {
       return { text: contentText, isError: payload.result?.isError };
     }
-  } catch (err: any) {
-    return { error: `MCP call failed (${MCP_URL}): ${err?.message ?? String(err)}` };
+  } catch {
+    return await callRestFallback(token, name, args);
   }
 }
 
