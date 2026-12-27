@@ -76,6 +76,8 @@ export default function GeniePage() {
     orderId: string;
     status: string;
   } | null>(null);
+  const [showPayment, setShowPayment] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"UPI" | "Card" | "COD">("UPI");
 
   const { messages, input, handleInputChange, handleSubmit, append, isLoading } =
     useChat({
@@ -378,6 +380,12 @@ export default function GeniePage() {
                 >
                   Make it two
                 </button>
+                <button
+                  onClick={() => setShowPayment(true)}
+                  className="text-xs bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg font-medium"
+                >
+                  Proceed to Payment (₹{cartTotal})
+                </button>
               </div>
             )}
 
@@ -519,6 +527,51 @@ export default function GeniePage() {
           )}
         </aside>
       </div>
+      {showPayment && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="glass-panel border border-slate-700 rounded-2xl p-6 max-w-md w-full space-y-4">
+            <h2 className="text-lg font-bold text-white">Complete Payment</h2>
+            <p className="text-sm text-slate-300">
+              Order Total: <span className="font-mono font-bold text-emerald-400">₹{cartTotal}</span>
+            </p>
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              {(["UPI", "Card", "COD"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setPaymentMethod(m)}
+                  className={`py-2.5 rounded-xl border font-semibold transition-all ${
+                    paymentMethod === m
+                      ? "bg-orange-500/20 border-orange-500 text-orange-300"
+                      : "bg-slate-900 border-slate-800 text-slate-400"
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowPayment(false)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPayment(false);
+                  append({ role: "user", content: "yes" });
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold"
+              >
+                Pay ₹{cartTotal} &amp; Order
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
