@@ -88,9 +88,22 @@ async function getPastOrdersSummary(token: string): Promise<string> {
 export async function POST(req: Request) {
   const { messages, token } = await req.json();
   if (!token) {
-    return new Response(JSON.stringify({ error: "Missing bearer token" }), {
+    return new Response(JSON.stringify({ error: "Missing bearer token. Click Start Session first." }), {
       status: 401,
     });
+  }
+
+  if (
+    !process.env.GOOGLE_GENERATIVE_AI_API_KEY &&
+    !process.env.OPENAI_API_KEY &&
+    !process.env.GROQ_API_KEY
+  ) {
+    return new Response(
+      JSON.stringify({
+        error: "No LLM API key configured. Set GOOGLE_GENERATIVE_AI_API_KEY or OPENAI_API_KEY in apps/genie/.env.local.",
+      }),
+      { status: 500 }
+    );
   }
 
   const pastOrders = await getPastOrdersSummary(token);
