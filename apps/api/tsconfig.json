@@ -9,8 +9,10 @@
     "outDir": "./dist",
     "rootDir": "./src",
     "lib": [
-      "ES2022"
+      "ES2022",
+      "DOM"
     ],
+    "types": ["node", "vitest/globals"],
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "isolatedModules": true,

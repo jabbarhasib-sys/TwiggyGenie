@@ -1,8 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StreamableHttpServerTransport } from "@modelcontextprotocol/sdk/server/streamable-http.js"; // wait, let's check correct transport or use Express SSE/HTTP
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { db } from "../db";
-import { restaurants, dishes, carts, orders, confirmations } from "../db/schema";
+import { restaurants, dishes, carts, orders, confirmations, profiles } from "../db/schema";
 import { eq, and, sql } from "drizzle-orm";
 import { resolveToken } from "../middleware/auth";
 import { previewOrder, placeOrder } from "../lib/confirmation";
@@ -39,7 +39,7 @@ mcpServer.tool(
   async ({ city, cuisine, maxPriceBand, minRating }, extras) => {
     try {
       const userId = getUserFromExtras(extras);
-      const profile = db.select().from(db._.schema.profiles).where(eq(db._.schema.profiles.userId, userId)).get();
+      const profile = db.select().from(profiles).where(eq(profiles.userId, userId)).get();
       const targetCity = city ?? profile?.city ?? "Bengaluru";
 
       let query = db.select().from(restaurants).where(eq(restaurants.city, targetCity));
@@ -88,7 +88,7 @@ mcpServer.tool(
   async ({ restaurantId }, extras) => {
     try {
       const userId = getUserFromExtras(extras);
-      const profile = db.select().from(db._.schema.profiles).where(eq(db._.schema.profiles.userId, userId)).get();
+      const profile = db.select().from(profiles).where(eq(profiles.userId, userId)).get();
       const userDiet = profile?.diet ?? "nonveg";
       const userAllergens: string[] = profile ? JSON.parse(profile.allergens) : [];
 
@@ -126,7 +126,7 @@ mcpServer.tool(
   async ({ dishId, quantity }, extras) => {
     try {
       const userId = getUserFromExtras(extras);
-      const profile = db.select().from(db._.schema.profiles).where(eq(db._.schema.profiles.userId, userId)).get();
+      const profile = db.select().from(profiles).where(eq(profiles.userId, userId)).get();
       const userDiet = profile?.diet ?? "nonveg";
       const userAllergens: string[] = profile ? JSON.parse(profile.allergens) : [];
 
