@@ -35,7 +35,10 @@ async function callMcpTool(
     if (payload.error) {
       return { error: payload.error.message };
     }
-    const contentText = payload.result?.content?.[0]?.text ?? "{}";
+    const contentText = payload.result?.content?.[0]?.text;
+    if (!contentText) {
+      return { error: `Unexpected MCP response: ${JSON.stringify(payload)}` };
+    }
     try {
       return JSON.parse(contentText);
     } catch {
