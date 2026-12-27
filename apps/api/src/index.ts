@@ -38,7 +38,7 @@ export function createApp() {
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("index.ts") || process.argv[1]?.endsWith("index.js")) {
-  const port = Number(process.env.PORT ?? 4000);
+  const port = Number(process.env.PORT) || 4000;
   const app = createApp();
   startOrderSimulator();
   app.listen(port, () => {
