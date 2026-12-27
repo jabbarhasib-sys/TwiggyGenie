@@ -1,19 +1,33 @@
 services:
+  # --- API: Express + Drizzle + SQLite, seeded on boot ---
   - type: web
     name: twiggy-genie-api
     runtime: node
-    buildCommand: npm install --workspace apps/api --no-audit --no-fund && npm run seed --workspace apps/api
+    plan: starter
+    buildCommand: npm install --no-audit --no-fund && npm run seed --workspace apps/api
     startCommand: npm run start --workspace apps/api
+    healthCheckPath: /health
     envVars:
       - key: PORT
-        value: 4000
+        value: "10000"
       - key: DATABASE_URL
         value: ./twiggy.db
+      - key: NODE_VERSION
+        value: "20"
 
+  # --- Genie: Next.js App Router demo page ---
   - type: web
     name: twiggy-genie-web
-    runtime: docker
-    dockerfile: Dockerfile.render
+    runtime: node
+    plan: starter
+    buildCommand: npm install --no-audit --no-fund && npm run build --workspace apps/genie
+    startCommand: npm run start --workspace apps/genie -p $PORT
+    healthCheckPath: /
     envVars:
       - key: NEXT_PUBLIC_API_URL
-        fromValue: https://twiggy-genie-api.onrender.com
+        fromService:
+          type: web
+          name: twiggy-genie-api
+          property: url
+      - key: NODE_VERSION
+        value: "20"

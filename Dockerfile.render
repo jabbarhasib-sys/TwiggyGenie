@@ -1,7 +1,20 @@
 FROM node:20-alpine
 WORKDIR /app
+
+# Copy lockfile + manifests first for cache efficiency
 COPY package.json package-lock.json ./
-RUN npm install --legacy-bundle
+COPY apps/api/package.json apps/api/
+COPY apps/genie/package.json apps/genie/
+COPY packages/shared/package.json packages/shared/
+
+# Install all workspace deps (skip legacy-bundle; that flag doesn't exist)
+RUN npm install --no-audit --no-fund
+
+# Copy source and seed data
 COPY . .
-# Start both services: API on $PORT (Render sets it), Genie on 3000
+RUN npm run seed --workspace apps/api
+
+# Render sets PORT; serve the web app on it, and expose the API on 4000 internally.
+# We use concurrently: API on $PORT, Next.js on 3000.
+EXPOSE 3000
 CMD ["npm", "run", "render:start"]
