@@ -1,25 +1,19 @@
-# TwiggyGenie Architecture
+# TwiggyGenie Architecture Document (ARCHITECTURE.md)
 
-## 1. Data Model
-Backed by SQLite (`node:sqlite` + Drizzle ORM) in `apps/api/src/db/schema.ts`:
-- `users` & `sessions`: Argon2-hashed credentials and bearer tokens with 7-day expiry.
-- `profiles`: Per-user `city`, `address`, `lat`/`lng`, `diet` (`veg` | `jain` | `eggetarian` | `nonveg`), `allergens` (JSON array), and `defaultBudget`.
-- `restaurants` & `dishes`: Seeded idempotently from `data/twiggy_genie_v1/` (120 restaurants, 3,000 dishes).
-- `carts`: One cart per `userId`, enforcing single-restaurant items.
-- `confirmations`: Stores `id` (128-bit hex), `userId`, `cartHash` (SHA-256), `cartSnapshot`, `expiresAt` (10 min), `used`, and `acknowledgeHighValue`.
-- `orders`: Lifecycle `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` (plus `CANCELLED` from `PLACED`/`ACCEPTED`), advanced by `apps/api/src/lib/simulator.ts`.
+## 1. Data Model & Per-User Isolation
+- **Users & Profiles**: Each user has an isolated profile storing delivery address, city, diet (`veg`, `jain`, `eggetarian`, `nonveg`), allergen array, and default budget.
+- **Carts & Orders**: Primary keys and foreign keys strictly bind every cart, active order, and confirmation to a single `userId`. Queries enforce user scoping to prevent data leakage.
 
-## 2. Why `confirmation_id` Lives in Code
-Models can hallucinate confirmations or skip user approval. Enforcing `confirmation_id` in code guarantees:
-1. `preview_order` snapshots the exact cart and computes a SHA-256 `cartHash`.
-2. `place_order` runs in a single DB transaction: it verifies ownership, `used === false`, `expiresAt > now`, and recomputes `cartHash`. Any cart edit after preview invalidates the confirmation.
+## 2. Cryptographic Confirmation Flow
+The confirmation mechanism prevents race conditions and accidental checkouts:
+1. **Preview**: `preview_order` takes a snapshot of the user's cart (restaurant, items, quantities, prices, total) and computes a SHA-256 hash. It issues a cryptographic 128-bit UUID confirmation ID with a 10-minute expiry and `used = false`.
+2. **Place**: `place_order` executes inside a serialized DB transaction. It validates ownership, checks that `used === false`, verifies expiration, and re-computes the cart hash against the snapshot. If the user modified their cart in the interim, the hash fails to match, rejecting the order immediately.
 
-## 3. Guardrail Layers (Code-Enforced)
-- **Allergens & Diet**: Filtered out of `search_restaurants` and `get_menu`, and hard-rejected in `add_to_cart` (`apps/api/src/lib/guardrails.ts`).
-- **High-Value Gate (> ₹2,000)**: `preview_order` rejects totals above ₹2,000 unless `acknowledge_high_value: true` is passed.
-- **Prompt Injection Defense**: Restaurant names and descriptions are sanitized (`sanitizeRestaurantText`) and wrapped in `{"type": "data", "content": ...}` envelopes before reaching the model.
+## 3. Guardrail Layers
+- **Query & Route Level**: Dishes containing user allergens or violating diet restrictions are filtered out of search results and menus. Direct additions to cart are hard-rejected in code.
+- **Value Threshold**: Carts exceeding ₹2,000 trigger a high-value guard requiring explicit acknowledgment.
+- **Prompt Injection Neutralization**: All external restaurant metadata is wrapped in JSON data envelopes and scrubbed of imperative instruction patterns before entering context.
 
-## 4. Agent Ask-vs-Act Policy
-- **Ask** (1 clarifying question) when the request is ambiguous (e.g. *"something nice"*) or conflicts with profile constraints.
-- **Act** immediately when constraints are actionable.
-- **Confirm**: Always call `preview_order`, display the summary, and wait for an explicit `"yes"` before calling `place_order`.
+## 4. Agent Ask-versus-Act Policy
+- **Ask**: When a prompt is completely underspecified (e.g. "order something good") or conflicts with dietary constraints, Genie asks exactly one clarifying question.
+- **Act**: When constraints are actionable (e.g. "spicy veg under ₹300 in Bengaluru"), Genie immediately executes the corresponding MCP tools (`search_restaurants` → `get_menu` → `add_to_cart`), presents the preview, and waits for explicit user confirmation before placing the order.

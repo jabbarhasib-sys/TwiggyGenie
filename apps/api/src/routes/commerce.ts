@@ -14,8 +14,6 @@ import type { CartItem, VegType } from "@twiggy/shared";
 
 export const commerceRouter = Router();
 
-commerceRouter.use(requireAuth);
-
 commerceRouter.get("/restaurants", (req, res) => {
   const { profile } = req.auth!;
   const cuisine = typeof req.query.cuisine === "string" ? req.query.cuisine.toLowerCase() : undefined;

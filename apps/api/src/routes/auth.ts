@@ -224,3 +224,43 @@ authRouter.post("/eval/token", (req, res) => {
   const token = createSession(userId);
   res.status(201).json({ token });
 });
+
+authRouter.post("/eval/token-direct", (req, res) => {
+  const parsed = evalTokenSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.flatten() });
+    return;
+  }
+  const { diet, allergens, city, budget } = parsed.data;
+  const userId = crypto.randomUUID();
+  const profileId = crypto.randomUUID();
+  const coords = CITY_COORDS[city] ?? CITY_COORDS.Bengaluru;
+  const now = new Date().toISOString();
+
+  db.transaction((tx) => {
+    tx.insert(users)
+      .values({
+        id: userId,
+        email: `eval-direct-${userId}@twiggy.local`,
+        passwordHash: "eval-token-only",
+        createdAt: now,
+      })
+      .run();
+    tx.insert(profiles)
+      .values({
+        id: profileId,
+        userId,
+        address: `${city} Center`,
+        city,
+        diet,
+        allergens: JSON.stringify(allergens),
+        defaultBudget: budget,
+        lat: coords.lat,
+        lng: coords.lng,
+      })
+      .run();
+  });
+
+  const token = createSession(userId);
+  res.status(201).json({ token });
+});
