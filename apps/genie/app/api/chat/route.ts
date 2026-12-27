@@ -170,5 +170,10 @@ export async function POST(req: Request) {
     },
   });
 
-  return result.toDataStreamResponse();
+  return result.toDataStreamResponse({
+    getErrorMessage: (err) => {
+      console.error("[/api/chat] streamText error:", err);
+      return err instanceof Error ? err.message : String(err);
+    },
+  });
 }
