@@ -10,36 +10,39 @@ async function callMcpTool(
   name: string,
   args: Record<string, unknown>
 ) {
-  const res = await fetch(MCP_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json, text/event-stream",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: Date.now(),
-      method: "tools/call",
-      params: { name, arguments: args },
-    }),
-  });
-
-  const text = await res.text();
-  // Handle both JSON and SSE-wrapped JSON-RPC responses
-  const jsonLine = text
-    .split("\n")
-    .find((l) => l.startsWith("data: "))
-    ?.slice(6);
-  const payload = JSON.parse(jsonLine ?? text);
-  if (payload.error) {
-    return { error: payload.error.message };
-  }
-  const contentText = payload.result?.content?.[0]?.text ?? "{}";
   try {
-    return JSON.parse(contentText);
-  } catch {
-    return { text: contentText, isError: payload.result?.isError };
+    const res = await fetch(MCP_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: Date.now(),
+        method: "tools/call",
+        params: { name, arguments: args },
+      }),
+    });
+
+    const text = await res.text();
+    const jsonLine = text
+      .split("\n")
+      .find((l) => l.startsWith("data: "))
+      ?.slice(6);
+    const payload = JSON.parse(jsonLine ?? text);
+    if (payload.error) {
+      return { error: payload.error.message };
+    }
+    const contentText = payload.result?.content?.[0]?.text ?? "{}";
+    try {
+      return JSON.parse(contentText);
+    } catch {
+      return { text: contentText, isError: payload.result?.isError };
+    }
+  } catch (err: any) {
+    return { error: `MCP call failed (${MCP_URL}): ${err?.message ?? String(err)}` };
   }
 }
 
