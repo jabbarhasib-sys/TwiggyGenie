@@ -1,3 +1,4 @@
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
@@ -318,8 +319,35 @@ mcpServer.tool(
 );
 
 export async function handleMcpRequest(req: any, res: any) {
-  // Simple Express adapter for MCP Streamable HTTP transport
-  // For standard MCP server over express
-  // We can attach transport or handle request manually
-  res.status(200).json({ name: "Twiggy MCP Server", version: "1.0.0", endpoints: ["/mcp"] });
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith("Bearer ")) {
+    res.status(401).json({
+      jsonrpc: "2.0",
+      error: { code: -32001, message: "Missing or invalid Bearer token" },
+      id: null,
+    });
+    return;
+  }
+  const token = header.slice("Bearer ".length).trim();
+  const auth = resolveToken(token);
+  if (!auth) {
+    res.status(401).json({
+      jsonrpc: "2.0",
+      error: { code: -32001, message: "Invalid or expired Bearer token" },
+      id: null,
+    });
+    return;
+  }
+
+  req.auth = { token, clientId: auth.userId, scopes: [] };
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+  });
+
+  res.on("close", () => {
+    transport.close();
+  });
+
+  await mcpServer.connect(transport);
+  await transport.handleRequest(req, res, req.body);
 }
