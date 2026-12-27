@@ -9,3 +9,11 @@ services:
         value: 4000
       - key: DATABASE_URL
         value: ./twiggy.db
+
+  - type: web
+    name: twiggy-genie-web
+    runtime: docker
+    dockerfile: Dockerfile.render
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromValue: https://twiggy-genie-api.onrender.com
