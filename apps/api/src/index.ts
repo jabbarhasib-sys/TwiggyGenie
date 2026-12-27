@@ -4,10 +4,21 @@ import { commerceRouter } from "./routes/commerce";
 import { handleMcpRequest } from "./mcp/server";
 import { startOrderSimulator } from "./lib/simulator";
 import { initDb } from "./db";
+import { requireAuth } from "./middleware/auth";
 
 export function createApp() {
   initDb();
   const app = express();
+  app.use((req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    if (req.method === "OPTIONS") {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
   app.use(express.json());
 
   app.get("/health", (_req, res) => {
@@ -16,7 +27,12 @@ export function createApp() {
 
   app.all("/mcp", handleMcpRequest);
   app.use("/api", authRouter);
-  app.use("/api", commerceRouter);
+  app.use("/api", (req, res, next) => {
+    if (req.path === "/auth/eval/token" || req.path === "/auth/eval/token-direct" || req.path.startsWith("/auth/")) {
+      return next();
+    }
+    requireAuth(req, res, next);
+  }, commerceRouter);
 
   return app;
 }

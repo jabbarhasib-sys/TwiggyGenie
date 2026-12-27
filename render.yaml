@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: node
+    buildCommand: npm install --workspace apps/api --no-audit --no-fund && npm run seed --workspace apps/api
+    startCommand: npm run start --workspace apps/api
+    envVars:
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        value: ./twiggy.db
