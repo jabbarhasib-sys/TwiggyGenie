@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { useChat } from "ai/react";
@@ -66,6 +66,7 @@ export default function GeniePage() {
     useChat({
       api: "/api/chat",
       body: { token },
+      maxSteps: 8,
     });
 
   async function initTestToken() {
