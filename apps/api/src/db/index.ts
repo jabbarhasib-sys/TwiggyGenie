@@ -1,19 +1,13 @@
 import Module from "module";
 import path from "path";
-
-// Ensure drizzle-orm/better-sqlite3 never fails if native better-sqlite3 binary is absent
-const origResolve = (Module as any)._resolveFilename;
-(Module as any)._resolveFilename = function (request: string, ...args: any[]) {
-  if (request === "better-sqlite3") {
-    return path.resolve(__dirname, "sqlite-shim.ts");
-  }
-  return origResolve.call(this, request, ...args);
-};
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { DatabaseSync } = require("node:sqlite");
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import * as schema from "./schema";
+
+const require = createRequire(import.meta.url);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const dbPath =
   process.env.DATABASE_URL ||
