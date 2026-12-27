@@ -13,6 +13,7 @@ import {
   Bike,
   ShieldCheck,
 } from "lucide-react";
+import { OrderConfirmationCard } from "@/components/ui/order-confirmation-card";
 
 interface CartItem {
   dishId: string;
@@ -78,6 +79,8 @@ export default function GeniePage() {
   } | null>(null);
   const [showPayment, setShowPayment] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "Card" | "COD">("UPI");
+  const [showReceipt, setShowReceipt] = useState(false);
+  const [lastPaidTotal, setLastPaidTotal] = useState(0);
 
   const { messages, input, handleInputChange, handleSubmit, append, isLoading } =
     useChat({
@@ -561,7 +564,9 @@ export default function GeniePage() {
               <button
                 type="button"
                 onClick={() => {
+                  setLastPaidTotal(cartTotal);
                   setShowPayment(false);
+                  setShowReceipt(true);
                   append({ role: "user", content: "yes" });
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold"
@@ -570,6 +575,18 @@ export default function GeniePage() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {showReceipt && orderStatus && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <OrderConfirmationCard
+            orderId={orderStatus.orderId}
+            paymentMethod={paymentMethod}
+            dateTime={new Date().toLocaleString("en-IN")}
+            totalAmount={`₹${lastPaidTotal}`}
+            onGoToAccount={() => setShowReceipt(false)}
+          />
         </div>
       )}
     </div>
