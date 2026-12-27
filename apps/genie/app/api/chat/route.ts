@@ -45,7 +45,7 @@ async function callMcpTool(
 
 function getModel() {
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return google("gemini-2.5-flash");
+    return google(process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite");
   }
   const openai = createOpenAI({
     apiKey: process.env.OPENAI_API_KEY ?? process.env.GROQ_API_KEY ?? "",
