@@ -12,7 +12,7 @@
       "ES2022",
       "DOM"
     ],
-    "types": ["node", "vitest/globals"],
+    "types": ["node"],
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
